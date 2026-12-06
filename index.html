@@ -232,7 +232,7 @@ footer{background:#10241c;color:#cfe3d9;padding:40px 0;font-size:15px}footer a{c
 <header><div class="wrap bar">
  <a class="brand" href="#top"><span class="logo" role="img" aria-label="Chikittsa Seba Foundation logo"></span><span data-en="Chikittsa Seba Foundation" data-bn="চিকিৎসা সেবা ফাউন্ডেশন"></span></a>
  <nav aria-label="Main">
-  <a href="#donors" data-en="Find donor" data-bn="রক্তদাতা খুঁজুন"></a><a href="#about" data-en="About" data-bn="পরিচিতি"></a><a href="#programs" data-en="Programs" data-bn="কার্যক্রম"></a><a href="#gallery" data-en="Gallery" data-bn="গ্যালারি"></a><a href="#news" id="navnews" hidden data-en="News" data-bn="সংবাদ"></a>
+  <a href="#donors" data-en="Find donor" data-bn="রক্তদাতা খুঁজুন"></a><a href="#about" data-en="About" data-bn="পরিচিতি"></a><a href="committee.html" data-en="Committee" data-bn="কমিটি"></a><a href="#programs" data-en="Programs" data-bn="কার্যক্রম"></a><a href="#gallery" data-en="Gallery" data-bn="গ্যালারি"></a><a href="#news" id="navnews" hidden data-en="News" data-bn="সংবাদ"></a>
   <div class="dd" id="dd"><button type="button" id="ddb" aria-expanded="false" aria-haspopup="true" data-en="Apply &amp; register ▾" data-bn="আবেদন ও নিবন্ধন ▾"></button><div class="menu" role="menu"><a href="donation.html" data-en="Donate" data-bn="দান করুন"></a><a href="medical-assistance.html" data-en="Medical assistance" data-bn="চিকিৎসা সহায়তার আবেদন"></a><a href="member-registration.html" data-en="Member registration" data-bn="সদস্য নিবন্ধন"></a><a href="volunteer-registration.html" data-en="Volunteer registration" data-bn="স্বেচ্ছাসেবক নিবন্ধন"></a><a href="blood-donor-registration.html" data-en="Blood donor registration" data-bn="রক্তদাতা নিবন্ধন"></a><a href="blood-request.html" data-en="Emergency blood request" data-bn="জরুরি রক্তের অনুরোধ"></a><a href="medical-camp-application.html" data-en="Medical camp application" data-bn="মেডিকেল ক্যাম্প আবেদন"></a><a href="contact.html" data-en="Contact us" data-bn="যোগাযোগ"></a></div></div>
   <a href="donation.html" data-en="Donate" data-bn="দান"></a><a href="contact.html" data-en="Contact" data-bn="যোগাযোগ"></a><a href="#admin" data-en="Admin" data-bn="অ্যাডমিন"></a>
   <button id="lang" type="button" aria-label="Switch language">English</button>
@@ -583,6 +583,7 @@ const ICON={
  mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/>',
  award:'<circle cx="12" cy="9" r="5.5"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/>',
  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ badge:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17c.8-2.2 2.5-3.3 4.5-3.3s3.7 1.1 4.5 3.3"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
 };
 function svg(n){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>'; }
@@ -591,6 +592,7 @@ const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x
 const TABS = {
  dash:{l:"ড্যাশবোর্ড ওভারভিউ",ic:"grid",fn:v=>loadDash(v)},
  members:{l:"সদস্য ব্যবস্থাপনা",ic:"users", cols:["full_name","member_no","member_type","phone","email","created_at"], st:["pending","approved","rejected"]},
+ committee:{l:"কমিটি ব্যবস্থাপনা",ic:"badge",fn:v=>loadCommittee(v)},
  donations:{l:"দান ব্যবস্থাপনা",ic:"heart", cols:["donor_name","amount","method","transaction_ref","frequency","purpose","created_at"], st:["pending","verified","failed"]},
  receipts:{l:"রসিদ",ic:"receipt",fn:v=>loadReceipts(v)},
  medical_applications:{l:"চিকিৎসা আবেদন",ic:"steth", cols:["patient_name","phone","condition","address","created_at"], st:["pending","approved","rejected"]},
@@ -1081,6 +1083,64 @@ async function loadReceipts(v){
    const vb=el("button",null,"দেখুন / প্রিন্ট"); vb.type="button"; vb.style.padding="4px 12px"; vb.onclick=()=>showReceipt(c); tr.insertCell().appendChild(vb);
    const rb=el("button","alt",c.status==="valid"?"বাতিল করুন":"আবার চালু করুন"); rb.type="button"; rb.style.padding="4px 12px";
    rb.onclick=async()=>{ if(c.status==="valid"&&!confirm("এই রসিদ বাতিল করবেন? যাচাই-পেজে “বাতিল” দেখাবে।")) return; const {error}=await db.from("receipts").update({status:c.status==="valid"?"cancelled":"valid"}).eq("id",c.id); if(error) return toast("ব্যর্থ: "+error.message,true); toast("সংরক্ষিত হয়েছে"); draw(); }; tr.insertCell().appendChild(rb); });
+  box.appendChild(t); }
+ draw();
+}
+
+
+/* ---------- Committee management ---------- */
+const CGRP=[["advisor","উপদেষ্টা"],["executive","কার্যনির্বাহী কমিটি"],["department","বিভাগীয় দায়িত্ব"],["member","সদস্য"]];
+async function loadCommittee(v){
+ v.textContent=""; const S=await getSettings(); let EDIT=null;
+ const pubUrl=p=>db.storage.from("media").getPublicUrl(p).data.publicUrl;
+ // --- settings
+ const sc=el("div","card"); sc.appendChild(el("h3",null,"কমিটি পেজের সাধারণ তথ্য"));
+ const sf=el("div","cform"), SET=[["committee_term","কমিটির নাম ও মেয়াদ (যেমন: কার্যনির্বাহী কমিটি ২০২৬–২০২৮)","text"],["committee_formed","গঠনের তারিখ (লিখে দিন)","text"],["constitution_url","গঠনতন্ত্রের PDF লিংক (https://...)","url"],["stat_members","সংগঠনের মোট সদস্য সংখ্যা","number"]];
+ SET.forEach(([k,l,t])=>{ const i=document.createElement("input"); i.type=t; i.name=k; i.value=(S[k]&&S[k]!=="0")?S[k]:""; i.maxLength=200; if(t==="number"){ i.min="0"; i.step="1"; } const lb=document.createElement("label"); lb.append(el("span",null,l),i); sf.appendChild(lb); });
+ const hint=el("div","gmsg","মোট সদস্য ঘর ফাঁকা বা ০ রাখলে সাইট অনুমোদিত সদস্যের সংখ্যা নিজে গুনে দেখাবে।"); const sb=el("button",null,"সংরক্ষণ"); sb.type="button"; const sm=el("div","gmsg"); sf.append(sb,hint,sm); sc.appendChild(sf); v.appendChild(sc);
+ db.rpc("public_member_count").then(r=>{ if(typeof r.data==="number") hint.textContent="এখন অনুমোদিত সদস্য "+nf(r.data)+" জন। ফাঁকা বা ০ রাখলে এই সংখ্যাই সাইটে দেখাবে।"; });
+ sb.onclick=async()=>{ const rows=SET.map(([k])=>({key:k,value:(sf.querySelector('[name="'+k+'"]').value.trim()||(k==="stat_members"?"0":""))})); const u=rows.find(r=>r.key==="constitution_url").value; if(u&&!/^https?:\/\//.test(u)) return sm.textContent="গঠনতন্ত্রের লিংক https:// দিয়ে শুরু হতে হবে।";
+  const {error}=await db.from("site_settings").upsert(rows); sm.textContent=error?"ব্যর্থ: "+error.message+" (supabase/update-8-committee.sql চালান)":"সংরক্ষিত হয়েছে।"; };
+ // --- add / edit form
+ const fc=el("div","card"); fc.style.marginTop="16px"; const fh=el("h3",null,"নতুন সদস্য যোগ"); fc.appendChild(fh);
+ const f=el("div","cform"), mk=(l,x)=>{ const lb=document.createElement("label"); lb.append(el("span",null,l),x); return lb; }, inp=(t,ph)=>{ const i=document.createElement("input"); i.type=t||"text"; if(ph) i.placeholder=ph; i.maxLength=160; return i; };
+ const nm=inp(), rl=inp(), gp=document.createElement("select"), du=inp(), so=inp("number"), ph=document.createElement("input"), phn=inp("tel"), shp=document.createElement("input"), fb=inp("url","https://facebook.com/..."), cs=document.createElement("input"), pb=document.createElement("input");
+ CGRP.forEach(([k,l])=>{ const o=document.createElement("option"); o.value=k; o.textContent=l; gp.appendChild(o); }); so.value="100"; so.min="1"; ph.type="file"; ph.accept="image/*"; shp.type=cs.type=pb.type="checkbox"; shp.style.width=cs.style.width=pb.style.width="auto";
+ const ck=(x,t)=>{ const lb=document.createElement("label"); lb.style.cssText="display:flex;gap:8px;align-items:flex-start;font-weight:400"; lb.append(x,el("span",null,t)); return lb; };
+ f.append(mk("নাম *",nm),mk("পদবি *",rl),mk("গ্রুপ",gp),mk("দায়িত্ব বা বিভাগ (ঐচ্ছিক)",du),mk("ক্রম নম্বর (ছোট নম্বর আগে)",so),mk("ছবি (ঐচ্ছিক)",ph),mk("অফিসিয়াল ফোন (ঐচ্ছিক)",phn),ck(shp,"এই ফোন সাইটে দেখান"),mk("Facebook লিংক (ঐচ্ছিক)",fb),
+  ck(cs,"এই ব্যক্তি নাম, পদবি ও ছবি সাইটে প্রকাশের অনুমতি দিয়েছেন *"),ck(pb,"সাইটে দেখান"));
+ const sv=el("button",null,"যোগ করুন"); sv.type="button"; const cn=el("button","alt","বাতিল"); cn.type="button"; cn.hidden=true; const fm=el("div","gmsg"); f.append(sv,cn,fm); fc.appendChild(f); v.appendChild(fc);
+ const lc=el("div","card"); lc.style.marginTop="16px"; const lh=el("h3",null,"সদস্যদের তালিকা"); const box=el("div","tw"); lc.append(lh,box); v.appendChild(lc);
+ function reset(){ EDIT=null; fh.textContent="নতুন সদস্য যোগ"; sv.textContent="যোগ করুন"; cn.hidden=true; [nm,rl,du,phn,fb,ph].forEach(i=>i.value=""); so.value="100"; gp.value="executive"; shp.checked=cs.checked=pb.checked=false; fm.textContent=""; }
+ function edit(r){ EDIT=r; fh.textContent="সম্পাদনা: "+r.name; sv.textContent="সংরক্ষণ করুন"; cn.hidden=false; nm.value=r.name; rl.value=r.role_title; gp.value=r.grp; du.value=r.duty||""; so.value=r.sort_order; phn.value=r.phone||""; shp.checked=!!r.show_phone; fb.value=r.facebook||""; cs.checked=!!r.consent; pb.checked=!!r.published; ph.value=""; fm.textContent="ছবি বদলাতে চাইলে নতুন ছবি বাছুন, না চাইলে ফাঁকা রাখুন।"; fc.scrollIntoView({behavior:"smooth"}); }
+ cn.onclick=reset;
+ async function photoBlob(file){ const bmp=await createImageBitmap(file), k=Math.min(1,480/Math.max(bmp.width,bmp.height)), cv=document.createElement("canvas"); cv.width=Math.round(bmp.width*k); cv.height=Math.round(bmp.height*k); cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height); return new Promise(r=>cv.toBlob(r,"image/jpeg",0.85)); }
+ sv.onclick=async()=>{
+  fm.textContent=""; const name=nm.value.trim(), role=rl.value.trim(); if(name.length<2) return fm.textContent="নাম দিন।"; if(role.length<2) return fm.textContent="পদবি দিন।";
+  if(pb.checked&&!cs.checked) return fm.textContent="সাইটে দেখাতে হলে প্রকাশের অনুমতির ঘরে টিক দিন।";
+  if(fb.value.trim()&&!/^https?:\/\//.test(fb.value.trim())) return fm.textContent="Facebook লিংক https:// দিয়ে শুরু হতে হবে।";
+  const row={name,role_title:role,grp:gp.value,duty:du.value.trim()||null,sort_order:Math.max(1,parseInt(so.value,10)||100),phone:phn.value.trim()||null,show_phone:shp.checked&&!!phn.value.trim(),facebook:fb.value.trim()||null,consent:cs.checked,published:pb.checked&&cs.checked};
+  let up=null; sv.disabled=true;
+  if(ph.files[0]){ try{ const blob=await photoBlob(ph.files[0]); up="committee/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg"; const r=await db.storage.from("media").upload(up,blob,{contentType:"image/jpeg",upsert:false}); if(r.error){ sv.disabled=false; return fm.textContent="ছবি আপলোড ব্যর্থ: "+r.error.message; } row.photo_path=up; }catch(e){ sv.disabled=false; return fm.textContent="ছবিটা পড়া যায়নি।"; } }
+  const res=EDIT?await db.from("committee_members").update(row).eq("id",EDIT.id):await db.from("committee_members").insert(row); sv.disabled=false;
+  if(res.error){ if(up) await db.storage.from("media").remove([up]); return fm.textContent="ব্যর্থ: "+res.error.message+" (supabase/update-8-committee.sql চালান)"; }
+  if(EDIT&&up&&EDIT.photo_path) await db.storage.from("media").remove([EDIT.photo_path]);
+  toast(EDIT?"সংরক্ষিত হয়েছে":"যোগ হয়েছে"); reset(); draw();
+ };
+ async function draw(){
+  box.textContent="লোড হচ্ছে..."; const {data,error}=await db.from("committee_members").select("*").order("sort_order",{ascending:true}).limit(500); box.textContent="";
+  if(error){ box.textContent="ত্রুটি: "+error.message+" (supabase/update-8-committee.sql চালান)"; return; }
+  lh.textContent="সদস্যদের তালিকা: মোট "+nf(data.length)+" জন, সাইটে দেখানো হচ্ছে "+nf(data.filter(r=>r.published&&r.consent).length)+" জন";
+  if(!data.length){ box.appendChild(el("div","empty","এখনো কেউ নেই। উপরের ফর্মে সদস্য যোগ করুন।")); return; }
+  data.sort((a,b)=>(CGRP.findIndex(g=>g[0]===a.grp)-CGRP.findIndex(g=>g[0]===b.grp))||(a.sort_order-b.sort_order));
+  const t=document.createElement("table"), hr=t.createTHead().insertRow(); ["ছবি","নাম","পদবি","গ্রুপ","ক্রম","সাইটে দেখান","",""].forEach(h=>{ const th=document.createElement("th"); th.textContent=h; hr.appendChild(th); }); const tb=t.createTBody();
+  data.forEach(r=>{ const tr=tb.insertRow(), c0=tr.insertCell();
+   if(r.photo_path){ const im=document.createElement("img"); im.alt=""; im.src=pubUrl(r.photo_path); im.style.cssText="width:44px;height:44px;border-radius:50%;object-fit:cover"; c0.appendChild(im); } else c0.textContent="–";
+   tr.insertCell().textContent=r.name; tr.insertCell().textContent=r.role_title; tr.insertCell().textContent=(CGRP.find(g=>g[0]===r.grp)||[,r.grp])[1];
+   const oc=tr.insertCell(), oi=document.createElement("input"); oi.type="number"; oi.min="1"; oi.value=r.sort_order; oi.style.width="80px"; oi.onchange=async()=>{ const n=Math.max(1,parseInt(oi.value,10)||100); const {error}=await db.from("committee_members").update({sort_order:n}).eq("id",r.id); if(error) return toast("ব্যর্থ: "+error.message,true); r.sort_order=n; toast("সংরক্ষিত হয়েছে"); draw(); }; oc.appendChild(oi);
+   const pc=tr.insertCell(), pi=document.createElement("input"); pi.type="checkbox"; pi.checked=!!(r.published&&r.consent); pi.style.width="auto"; pi.onchange=async()=>{ if(pi.checked&&!r.consent){ pi.checked=false; return toast("আগে সম্পাদনায় গিয়ে প্রকাশের অনুমতির টিক দিন",true); } const {error}=await db.from("committee_members").update({published:pi.checked}).eq("id",r.id); if(error){ pi.checked=!pi.checked; return toast("ব্যর্থ: "+error.message,true); } toast("সংরক্ষিত হয়েছে"); draw(); }; pc.appendChild(pi);
+   const eb=el("button",null,"সম্পাদনা"); eb.type="button"; eb.style.padding="4px 12px"; eb.onclick=()=>edit(r); tr.insertCell().appendChild(eb);
+   const db2=el("button","alt","মুছুন"); db2.type="button"; db2.style.padding="4px 12px"; db2.onclick=async()=>{ if(!confirm(r.name+" কে কমিটি থেকে মুছবেন?")) return; if(r.photo_path) await db.storage.from("media").remove([r.photo_path]); const {error}=await db.from("committee_members").delete().eq("id",r.id); if(error) return toast("ব্যর্থ: "+error.message,true); toast("মুছে ফেলা হয়েছে"); draw(); }; tr.insertCell().appendChild(db2); });
   box.appendChild(t); }
  draw();
 }
