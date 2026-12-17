@@ -344,12 +344,12 @@ function fillBarContact(s) { var e = document.getElementById("tb-contact"); if (
     var h = document.createElement("h2"); h.textContent = title; box.appendChild(h);
     if (rows && rows.length) { var dl = document.createElement("dl"); rows.forEach(function (r) { var dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = r[0]; dd.textContent = r[1]; dl.append(dt, dd); }); box.appendChild(dl); }
   }
-  var m = q.get("m"), c = q.get("c"), r_ = q.get("r"), k = q.get("k");
-  if (!(k && (m || c || r_)) || !window.supabase) return;
+  var m = q.get("m"), c = q.get("c"), r_ = q.get("r"), cm_ = q.get("cm"), k = q.get("k");
+  if (!(k && (m || c || r_ || cm_)) || !window.supabase) return;
   var safeFetch = function (u, o) { o = Object.assign({}, o || {}); delete o.signal; if (o.headers && typeof o.headers.forEach === "function" && !Array.isArray(o.headers)) { var h = {}; o.headers.forEach(function (v, kk) { h[kk] = v; }); o.headers = h; } return fetch(u, o); };
   var db = window.supabase.createClient(URL_, KEY_, { global: { fetch: safeFetch } });
   box.className = "vbox"; box.textContent = T("Checking...", "যাচাই করা হচ্ছে...");
-  var call = m ? db.rpc("verify_member", { p_no: m, p_code: k }) : r_ ? db.rpc("verify_receipt", { p_no: r_, p_code: k }) : db.rpc("verify_certificate", { p_no: c, p_code: k });
+  var call = m ? db.rpc("verify_member", { p_no: m, p_code: k }) : cm_ ? db.rpc("verify_committee", { p_no: cm_, p_code: k }) : r_ ? db.rpc("verify_receipt", { p_no: r_, p_code: k }) : db.rpc("verify_certificate", { p_no: c, p_code: k });
   call.then(function (r) {
     if (r.error) return show("bad", T("Could not verify", "যাচাই করা যায়নি"), [[T("Reason", "কারণ"), r.error.message]]);
     var x = r.data && r.data[0];
@@ -357,6 +357,10 @@ function fillBarContact(s) { var e = document.getElementById("tb-contact"); if (
     if (m) {
       var t = MT[x.member_type] || [x.member_type, x.member_type], rows = [[T("Name", "নাম"), x.full_name], [T("Member ID", "সদস্য আইডি"), x.member_no], [T("Type", "ধরন"), T(t[0], t[1])], [T("Member since", "যোগদান"), fmtDate(x.since)]];
       return x.valid ? show("ok", "✔ " + T("Valid member", "বৈধ সদস্য"), rows) : show("bad", T("This membership is not active", "এই সদস্যপদ বর্তমানে সক্রিয় নয়"), rows);
+    }
+    if (cm_) {
+      var rowsC = [[T("Name", "নাম"), x.v_name], [T("Committee ID", "কমিটি আইডি"), x.v_no], [T("Position", "পদবি"), x.v_role]]; if (x.v_term) rowsC.push([T("Committee", "কমিটি"), x.v_term]);
+      return x.v_valid ? show("ok", "✔ " + T("Valid committee member", "বৈধ কমিটি সদস্য"), rowsC) : show("bad", T("This committee card has been cancelled", "এই কমিটি কার্ড বাতিল করা হয়েছে"), rowsC);
     }
     if (r_) {
       var rows3 = [[T("Receipt no.", "রসিদ নং"), x.receipt_no], [T("Date", "তারিখ"), fmtDate(x.received_on)], [T("Amount", "পরিমাণ"), "৳ " + Number(x.amount).toLocaleString(lang === "bn" ? "bn-BD" : "en-IN")]];
